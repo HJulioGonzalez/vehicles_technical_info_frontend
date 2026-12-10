@@ -1,10 +1,11 @@
 import './App.css'
+import Header from "../Header/Header.jsx";
 
 function App() {
 
   return (
     <>
-    <h1>Working on Sprint 20 - Tripleten</h1>
+    <Header />
     </>
   )
 }
