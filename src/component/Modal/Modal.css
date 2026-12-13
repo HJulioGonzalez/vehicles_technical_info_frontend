@@ -1,0 +1,46 @@
+.modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(128, 128, 128, 0.6);
+    z-index: 100;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+.modal__content {
+    position: relative;
+    width: 100%;
+    max-width: 520px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: #fff;
+    border-radius: 16px;
+    padding: 32px;
+    box-sizing: border-box;
+    font-family: "Manrope", sans-serif;
+    color: #0a2a5e;
+}
+
+.modal__close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 36px;
+    height: 36px;
+    border: none;
+    border-radius: 50%;
+    background: #eef4ff;
+    color: #0a2a5e;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.modal__close:hover {
+    background: #dbe7ff;
+}

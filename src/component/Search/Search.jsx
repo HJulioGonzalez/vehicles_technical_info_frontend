@@ -3,24 +3,19 @@ import "./Search.css";
 import { getYears, getMakes, getModels } from "../../utils/vehicleApi";
 
 function Search() {
-    // 1. Los 3 valores que el usuario escribe / elige
     const [year, setYear] = useState("");
     const [make, setMake] = useState("");
     const [model, setModel] = useState("");
 
-    // 2. Las listas que vienen de la API
     const [makes, setMakes] = useState([]);
     const [models, setModels] = useState([]);
 
-    // 3. Resultado y loading
     const [result, setResult] = useState(null);
     const [isLoadingMakes, setIsLoadingMakes] = useState(false);
     const [isLoadingModels, setIsLoadingModels] = useState(false);
 
-    // Lista de años, viene de utils
     const years = getYears();
 
-    // Cuando el usuario escribe un YEAR válido, traemos las MARCAS
     useEffect(() => {
         if (!year || !years.includes(Number(year))) return;
 
@@ -45,10 +40,8 @@ function Search() {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [year]);
 
-    // Cuando el usuario escribe un MAKE válido, traemos los MODELOS
     useEffect(() => {
         if (!year || !make) return;
-        // Solo buscamos si el make que escribió sí existe en la lista
         const makeExists = makes.some((item) => item.MakeName === make);
         if (!makeExists) return;
 
@@ -85,7 +78,6 @@ function Search() {
         setResult(null);
     }
 
-    // Search solo se habilita si los 3 valores sí existen en las listas
     const isValidYear = years.includes(Number(year));
     const isValidMake = makes.some((item) => item.MakeName === make);
     const isValidModel = models.some((item) => item.Model_Name === model);
@@ -119,7 +111,6 @@ function Search() {
                     </datalist>
                 </div>
 
-                {/* MAKE - INPUT + DATALIST */}
                 <div className="search__field">
                     <label className="search__label" htmlFor="make">
                         Make
@@ -142,7 +133,6 @@ function Search() {
                     </datalist>
                 </div>
 
-                {/* MODEL - INPUT + DATALIST */}
                 <div className="search__field">
                     <label className="search__label" htmlFor="model">
                         Model
@@ -165,7 +155,6 @@ function Search() {
                     </datalist>
                 </div>
 
-                {/* BOTONES: Search arriba, Clear abajo */}
                 <div className="search__actions">
                     <button
                         className="search__button"
@@ -186,7 +175,6 @@ function Search() {
                 </div>
             </form>
 
-            {/* RESULTADO */}
             {result && (
                 <div className="search__result">
                     <p className="search__result-label">Your selection</p>

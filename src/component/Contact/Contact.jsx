@@ -2,18 +2,14 @@ import { useState } from "react";
 import "./Contact.css";
 
 function Contact() {
-    // 1. Los 4 valores del formulario
     const [name, setName] = useState("");
     const [phone, setPhone] = useState("");
     const [email, setEmail] = useState("");
     const [message, setMessage] = useState("");
-
-    // 2. Para mostrar el mensaje de enviado
     const [isSent, setIsSent] = useState(false);
 
     function handleSubmit(event) {
         event.preventDefault();
-        // Por ahora solo lo mostramos, no lo mandamos a ningún backend
         setIsSent(true);
     }
 
@@ -33,7 +29,6 @@ function Contact() {
             </p>
 
             <form className="contact__form" onSubmit={handleSubmit}>
-                {/* NAME */}
                 <div className="contact__field">
                     <label className="contact__label" htmlFor="contact-name">
                         Name
@@ -49,7 +44,6 @@ function Contact() {
                     />
                 </div>
 
-                {/* PHONE */}
                 <div className="contact__field">
                     <label className="contact__label" htmlFor="contact-phone">
                         Phone
@@ -65,7 +59,6 @@ function Contact() {
                     />
                 </div>
 
-                {/* EMAIL */}
                 <div className="contact__field">
                     <label className="contact__label" htmlFor="contact-email">
                         Email
@@ -81,7 +74,6 @@ function Contact() {
                     />
                 </div>
 
-                {/* CONSULTA */}
                 <div className="contact__field contact__field--full">
                     <label className="contact__label" htmlFor="contact-message">
                         Consulta
@@ -97,7 +89,6 @@ function Contact() {
                     />
                 </div>
 
-                {/* BOTONES: Submit arriba, Clear abajo - igual que en Search */}
                 <div className="contact__actions">
                     <button className="contact__button" type="submit">
                         Submit
@@ -114,7 +105,6 @@ function Contact() {
                 </div>
             </form>
 
-            {/* MENSAJE DE CONFIRMACIÓN */}
             {isSent && (
                 <div className="contact__result">
                     <p className="contact__result-label">Thank you, {name}!</p>
