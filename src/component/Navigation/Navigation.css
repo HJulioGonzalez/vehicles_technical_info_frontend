@@ -1,0 +1,32 @@
+.navigation {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    padding: 16px;
+    background: #fff;
+    font-family: "Manrope", Arial, sans-serif;
+}
+
+/* Mismo pill azul que header__btn */
+.navigation__btn {
+    display: block;
+    text-align: center;
+    text-decoration: none;
+    font-family: "Manrope", Arial, sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    color: #0B5ED7;
+    background: #fff;
+    border: 2px solid #0B5ED7;
+    border-radius: 999px;
+    padding: 10px 36px;
+    min-width: 130px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.navigation__btn:hover {
+    background: #0B5ED7;
+    color: #fff;
+}
