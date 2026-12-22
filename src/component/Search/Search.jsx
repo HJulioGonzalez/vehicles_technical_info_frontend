@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { mockVehicles } from "../../utils/mockVehicles";
 import Card from "../Card/Card";
 import "./Search.css";
@@ -20,6 +20,23 @@ export default function Search() {
     const [isNotFoundOpen, setIsNotFoundOpen] = useState(false);
 
     const [searchedVehicles, setSearchedVehicles] = useState([]);
+
+    const [cardsPerRow, setCardsPerRow] = useState(
+        window.innerWidth <= 900 ? 2 : 3
+    );
+
+    useEffect(() => {
+        const handleResize = () => {
+            setCardsPerRow(window.innerWidth <= 900 ? 2 : 3);
+        };
+
+        window.addEventListener("resize", handleResize);
+        return () => window.removeEventListener("resize", handleResize);
+    }, []);
+
+    const visibleVehicles = showAll
+        ? searchedVehicles
+        : searchedVehicles.slice(0, cardsPerRow);
 
     const years = [...new Set(mockVehicles.map((v) => v.year))].sort(
         (a, b) => b - a
@@ -113,10 +130,6 @@ export default function Search() {
         setIsNotFoundOpen(false);
         handleClear();
     }
-
-    const visibleVehicles = showAll
-        ? searchedVehicles
-        : searchedVehicles.slice(0, 3);
 
     const isSearchDisabled =
         !year.trim() || !makeName.trim() || !model.trim() || isLoading;
@@ -258,7 +271,7 @@ export default function Search() {
                         ))}
                     </div>
 
-                    {searchedVehicles.length > 3 && !showAll && (
+                    {searchedVehicles.length > cardsPerRow && !showAll && (
                         <button
                             type="button"
                             className="search__toggle-button"
@@ -268,7 +281,7 @@ export default function Search() {
                         </button>
                     )}
 
-                    {searchedVehicles.length > 3 && showAll && (
+                    {searchedVehicles.length > cardsPerRow && showAll && (
                         <button
                             type="button"
                             className="search__toggle-button"

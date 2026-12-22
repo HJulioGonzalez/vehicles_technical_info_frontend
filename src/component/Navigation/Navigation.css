@@ -8,7 +8,6 @@
     font-family: "Manrope", Arial, sans-serif;
 }
 
-/* Mismo pill azul que header__btn */
 .navigation__btn {
     display: block;
     text-align: center;
@@ -29,4 +28,28 @@
 .navigation__btn:hover {
     background: #0B5ED7;
     color: #fff;
+}
+
+@media (max-width: 600px) {
+    .navigation {
+        display: flex;
+        flex-direction: row;
+        flex-wrap: nowrap;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+        padding: 0 12px;
+        box-sizing: border-box;
+    }
+
+    .navigation__button,
+    .navigation__btn,
+    .navigation__link {
+        flex: 1 1 0;
+        min-width: 0;
+        width: auto;
+        padding: 10px 4px;
+        font-size: 16px;
+        box-sizing: border-box;
+    }
 }
