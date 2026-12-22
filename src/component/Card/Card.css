@@ -6,6 +6,7 @@
     overflow: hidden;
     box-shadow: 0 12px 32px rgba(10, 42, 94, 0.12);
     font-family: "Manrope", Arial, sans-serif;
+    cursor: pointer;
 }
 
 .card__image-wrap {

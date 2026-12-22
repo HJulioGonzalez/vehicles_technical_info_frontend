@@ -15,6 +15,7 @@ function Main() {
                 <Route path="/" element={<Navigate to="/search" replace />} />
                 <Route path="/about" element={<About />} />
                 <Route path="/search" element={<Search />} />
+                <Route path="/vehicle/:id" element={<Search />} />
                 <Route path="/contact" element={<Contact />} />
             </Routes>
         </main>

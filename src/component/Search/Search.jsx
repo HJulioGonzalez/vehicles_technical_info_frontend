@@ -5,6 +5,8 @@ import "./Search.css";
 import Preloader from "../Preloader/Preloader";
 import NotFound from "../NotFound/NotFound";
 import Modal from "../Modal/Modal";
+import { useNavigate, useParams } from "react-router-dom";
+import VehicleDetails from "../VehicleDetails/VehicleDetails";
 
 export default function Search() {
     const [year, setYear] = useState("");
@@ -23,6 +25,13 @@ export default function Search() {
 
     const [cardsPerRow, setCardsPerRow] = useState(
         window.innerWidth <= 900 ? 2 : 3
+    );
+
+    const navigate = useNavigate();
+    const { id } = useParams();
+
+    const selectedVehicle = mockVehicles.find(
+        (v) => String(v.id) === id
     );
 
     useEffect(() => {
@@ -140,6 +149,13 @@ export default function Search() {
 
             <Modal isOpen={isNotFoundOpen} onClose={() => setIsNotFoundOpen(false)}>
                 <NotFound onBack={handleBackFromNotFound} />
+            </Modal>
+
+            <Modal
+                isOpen={Boolean(selectedVehicle)}
+                onClose={() => navigate("/search")}
+            >
+                {selectedVehicle && <VehicleDetails vehicle={selectedVehicle} />}
             </Modal>
 
             <h2 className="search__title">Search Vehicle</h2>
@@ -267,7 +283,9 @@ export default function Search() {
                 <>
                     <div className="search__cards">
                         {visibleVehicles.map((vehicle) => (
-                            <Card key={vehicle.id} vehicle={vehicle} />
+                            <Card key={vehicle.id} vehicle={vehicle}
+                                  onClick={() => navigate(`/vehicle/${vehicle.id}`)}
+                            />
                         ))}
                     </div>
 

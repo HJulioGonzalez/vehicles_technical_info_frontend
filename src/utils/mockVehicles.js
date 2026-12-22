@@ -1,3 +1,6 @@
+const descripcion =
+    "Este vehículo combina un motor eficiente con una respuesta ágil en ciudad y carretera, pensado para quienes buscan equilibrio entre consumo, comodidad y desempeño. Su transmisión entrega cambios suaves y mantiene el motor en el rango ideal de revoluciones, lo que se traduce en una conducción relajada en trayectos largos y segura en adelantamientos. El interior ofrece buen espacio para cinco ocupantes, materiales de tacto agradable y una posición de manejo elevada que mejora la visibilidad. En seguridad incorpora frenos ABS, control de estabilidad y múltiples airbags. Es una opción versátil para uso diario, viajes familiares y trayectos mixtos sin sacrificar economía.";
+
 export const mockVehicles = [
     {
         id: 1,
@@ -10,6 +13,7 @@ export const mockVehicles = [
         torque: "250 Nm",
         transmision: "Automática",
         tipoCaja: "8 velocidades",
+        descripcion,
     },
     {
         id: 2,
@@ -22,6 +26,7 @@ export const mockVehicles = [
         torque: "205 Nm",
         transmision: "Automática",
         tipoCaja: "CVT",
+        descripcion,
     },
     {
         id: 3,
@@ -34,6 +39,7 @@ export const mockVehicles = [
         torque: "249 Nm",
         transmision: "Automática",
         tipoCaja: "8 velocidades",
+        descripcion,
     },
     {
         id: 4,
@@ -46,6 +52,7 @@ export const mockVehicles = [
         torque: "187 Nm",
         transmision: "Automática",
         tipoCaja: "CVT",
+        descripcion,
     },
     {
         id: 5,
@@ -58,6 +65,7 @@ export const mockVehicles = [
         torque: "260 Nm",
         transmision: "Automática",
         tipoCaja: "CVT",
+        descripcion,
     },
     {
         id: 6,
@@ -70,6 +78,7 @@ export const mockVehicles = [
         torque: "243 Nm",
         transmision: "Automática",
         tipoCaja: "CVT",
+        descripcion,
     },
     {
         id: 7,
@@ -82,6 +91,7 @@ export const mockVehicles = [
         torque: "252 Nm",
         transmision: "Automática",
         tipoCaja: "6 velocidades",
+        descripcion,
     },
     {
         id: 8,
@@ -94,6 +104,7 @@ export const mockVehicles = [
         torque: "252 Nm",
         transmision: "Automática",
         tipoCaja: "6 velocidades",
+        descripcion,
     },
     {
         id: 9,
@@ -106,6 +117,7 @@ export const mockVehicles = [
         torque: "252 Nm",
         transmision: "Automática",
         tipoCaja: "6 velocidades",
+        descripcion,
     },
     {
         id: 10,
@@ -118,6 +130,7 @@ export const mockVehicles = [
         torque: "678 Nm",
         transmision: "Automática",
         tipoCaja: "10 velocidades",
+        descripcion,
     },
     {
         id: 11,
@@ -130,6 +143,7 @@ export const mockVehicles = [
         torque: "567 Nm",
         transmision: "Manual",
         tipoCaja: "6 velocidades",
+        descripcion,
     },
     {
         id: 12,
@@ -142,6 +156,7 @@ export const mockVehicles = [
         torque: "258 Nm",
         transmision: "Automática",
         tipoCaja: "8 velocidades",
+        descripcion,
     },
     {
         id: 13,
@@ -154,6 +169,7 @@ export const mockVehicles = [
         torque: "519 Nm",
         transmision: "Automática",
         tipoCaja: "10 velocidades",
+        descripcion,
     },
     {
         id: 14,
@@ -166,6 +182,7 @@ export const mockVehicles = [
         torque: "275 Nm",
         transmision: "Automática",
         tipoCaja: "6 velocidades",
+        descripcion,
     },
     {
         id: 15,
@@ -178,5 +195,6 @@ export const mockVehicles = [
         torque: "250 Nm",
         transmision: "Automática",
         tipoCaja: "CVT",
+        descripcion,
     },
 ];

@@ -15,8 +15,8 @@
 
 .modal__content {
     position: relative;
-    width: 100%;
-    max-width: 520px;
+    width: fit-content;
+    max-width: 94vw;
     max-height: 90vh;
     overflow-y: auto;
     background: #fff;

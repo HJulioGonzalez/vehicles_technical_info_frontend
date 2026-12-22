@@ -1,7 +1,7 @@
 import { FaRegBookmark } from "react-icons/fa";
 import "./Card.css";
 
-export default function Card({ vehicle }) {
+export default function Card({ vehicle, onClick }) {
     const date = new Date().toLocaleDateString("es-ES", {
         day: "numeric",
         month: "long",
@@ -9,7 +9,7 @@ export default function Card({ vehicle }) {
     });
 
     return (
-        <article className="card">
+        <article className="card" onClick={onClick}>
             <div className="card__image-wrap">
                 <img
                     className="card__image"
@@ -20,6 +20,7 @@ export default function Card({ vehicle }) {
                     type="button"
                     className="card__save-button"
                     aria-label="Save vehicle"
+                    onClick={(e) => e.stopPropagation()}
                 >
                     <FaRegBookmark className="card__save-icon" />
                 </button>
