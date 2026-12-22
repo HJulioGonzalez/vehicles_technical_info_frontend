@@ -3,6 +3,8 @@ import { mockVehicles } from "../../utils/mockVehicles";
 import Card from "../Card/Card";
 import "./Search.css";
 import Preloader from "../Preloader/Preloader";
+import NotFound from "../NotFound/NotFound";
+import Modal from "../Modal/Modal";
 
 export default function Search() {
     const [year, setYear] = useState("");
@@ -14,6 +16,8 @@ export default function Search() {
     const [showModel, setShowModel] = useState(false);
     const [message, setMessage] = useState("");
     const [isLoading, setIsLoading] = useState(false);
+    const [showAll, setShowAll] = useState(false);
+    const [isNotFoundOpen, setIsNotFoundOpen] = useState(false);
 
     const [searchedVehicles, setSearchedVehicles] = useState([]);
 
@@ -67,7 +71,16 @@ export default function Search() {
                 String(v.year) === year && v.make === makeName && v.model === model
         );
 
-        if (!found) return;
+        if (!found) {
+            setIsLoading(true);
+
+            setTimeout(() => {
+                setIsLoading(false);
+                setIsNotFoundOpen(true);
+            }, 1200);
+
+            return;
+        }
 
         const alreadyAdded = searchedVehicles.some(
             (v) => v.model.toLowerCase() === found.model.toLowerCase()
@@ -83,7 +96,7 @@ export default function Search() {
             setSearchedVehicles((prev) => [...prev, found]);
             handleClear();
             setIsLoading(false);
-        }, 2000);
+        }, 1200);
     }
 
     function handleClear() {
@@ -96,9 +109,26 @@ export default function Search() {
         setMessage("");
     }
 
+    function handleBackFromNotFound() {
+        setIsNotFoundOpen(false);
+        handleClear();
+    }
+
+    const visibleVehicles = showAll
+        ? searchedVehicles
+        : searchedVehicles.slice(0, 3);
+
+    const isSearchDisabled =
+        !year.trim() || !makeName.trim() || !model.trim() || isLoading;
+
     return (
         <section className="search">
             {isLoading && <Preloader />}
+
+            <Modal isOpen={isNotFoundOpen} onClose={() => setIsNotFoundOpen(false)}>
+                <NotFound onBack={handleBackFromNotFound} />
+            </Modal>
+
             <h2 className="search__title">Search Vehicle</h2>
 
             <form className="search__form" onSubmit={handleSearch}>
@@ -207,7 +237,7 @@ export default function Search() {
                 </div>
 
                 <div className="search__actions">
-                    <button type="submit" className="search__button">
+                    <button type="submit" className="search__button" disabled={isSearchDisabled}>
                         Search
                     </button>
                     <button
@@ -221,11 +251,33 @@ export default function Search() {
             </form>
             {message && <p className="search__message">{message}</p>}
             {searchedVehicles.length > 0 && (
-                <div className="search__cards">
-                    {searchedVehicles.map((vehicle) => (
-                        <Card key={vehicle.id} vehicle={vehicle} />
-                    ))}
-                </div>
+                <>
+                    <div className="search__cards">
+                        {visibleVehicles.map((vehicle) => (
+                            <Card key={vehicle.id} vehicle={vehicle} />
+                        ))}
+                    </div>
+
+                    {searchedVehicles.length > 3 && !showAll && (
+                        <button
+                            type="button"
+                            className="search__toggle-button"
+                            onClick={() => setShowAll(true)}
+                        >
+                            Show more ....
+                        </button>
+                    )}
+
+                    {searchedVehicles.length > 3 && showAll && (
+                        <button
+                            type="button"
+                            className="search__toggle-button"
+                            onClick={() => setShowAll(false)}
+                        >
+                            Hide cars ...
+                        </button>
+                    )}
+                </>
             )}
         </section>
     );

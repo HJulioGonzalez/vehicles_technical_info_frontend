@@ -109,7 +109,15 @@
 
 .search__button:disabled {
     background: #b9c6d8;
+    border-color: #cbd5e1;
+    color: #f8fafc;
     cursor: not-allowed;
+    opacity: 0.7;
+}
+
+.search__button:disabled:hover {
+    background: #cbd5e1;
+    color: #f8fafc;
 }
 
 .search__button--clear {
@@ -232,6 +240,26 @@
 
     pointer-events: none;
 }
+
+.search__toggle-button {
+    display: block;
+    margin: 8px auto 40px;
+    padding: 8px 16px;
+    background: none;
+    border: none;
+    color: #0b5ed7;
+    font-family: "Manrope", Arial, sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.search__toggle-button:hover {
+    color: #0a2a5e;
+    text-decoration: underline;
+}
+
+
 
 @media (max-width: 900px) {
     .search__cards {
