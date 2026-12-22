@@ -1,15 +1,10 @@
-import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { getYears, getMakes, getModels } from "../../utils/vehicleApi";
+import { useState } from "react";
+import { mockVehicles } from "../../utils/mockVehicles";
+import Card from "../Card/Card";
 import "./Search.css";
+import Preloader from "../Preloader/Preloader";
 
 export default function Search() {
-    const navigate = useNavigate();
-
-    const [years] = useState(getYears());
-    const [makes, setMakes] = useState([]);
-    const [models, setModels] = useState([]);
-
     const [year, setYear] = useState("");
     const [makeName, setMakeName] = useState("");
     const [model, setModel] = useState("");
@@ -17,26 +12,35 @@ export default function Search() {
     const [showYear, setShowYear] = useState(false);
     const [showMake, setShowMake] = useState(false);
     const [showModel, setShowModel] = useState(false);
+    const [message, setMessage] = useState("");
+    const [isLoading, setIsLoading] = useState(false);
 
-    useEffect(() => {
-        getMakes()
-            .then((data) => {
-                console.log("MAKES QUE LLEGARON:", data.length, data.slice(0, 3));
-                setMakes(data);
-            })
-            .catch((err) => console.log("Error makes:", err));
-    }, []);
+    const [searchedVehicles, setSearchedVehicles] = useState([]);
 
-    useEffect(() => {
-        if (!makeName || !year) {
-            setModels([]);
-            return;
-        }
-        setModel("");
-        getModels(makeName, year).then((data) => setModels(data));
-    }, [makeName, year]);
+    const years = [...new Set(mockVehicles.map((v) => v.year))].sort(
+        (a, b) => b - a
+    );
 
-    // Filtros para el autocompletado
+    const makes = [
+        ...new Set(
+            mockVehicles
+                .filter((v) => !year || String(v.year) === year)
+                .map((v) => v.make)
+        ),
+    ].sort((a, b) => a.localeCompare(b));
+
+    const models = [
+        ...new Set(
+            mockVehicles
+                .filter(
+                    (v) =>
+                        (!year || String(v.year) === year) &&
+                        (!makeName || v.make === makeName)
+                )
+                .map((v) => v.model)
+        ),
+    ].sort((a, b) => a.localeCompare(b));
+
     const filteredYears =
         year.trim() === ""
             ? years.slice(0, 8)
@@ -46,7 +50,7 @@ export default function Search() {
         makeName.trim() === ""
             ? makes.slice(0, 8)
             : makes.filter((m) =>
-                m.name.toLowerCase().includes(makeName.toLowerCase())
+                m.toLowerCase().includes(makeName.toLowerCase())
             );
 
     const filteredModels =
@@ -57,22 +61,47 @@ export default function Search() {
     function handleSearch(e) {
         e.preventDefault();
         if (!year || !makeName || !model) return;
-        navigate(`/vehicle/${year}/${makeName}/${model}`);
+
+        const found = mockVehicles.find(
+            (v) =>
+                String(v.year) === year && v.make === makeName && v.model === model
+        );
+
+        if (!found) return;
+
+        const alreadyAdded = searchedVehicles.some(
+            (v) => v.model.toLowerCase() === found.model.toLowerCase()
+        );
+
+        if (alreadyAdded) {
+            setMessage("THIS CAR IS ALREADY INDICATED");
+            return;
+        }
+        setIsLoading(true);
+
+        setTimeout(() => {
+            setSearchedVehicles((prev) => [...prev, found]);
+            handleClear();
+            setIsLoading(false);
+        }, 2000);
     }
 
     function handleClear() {
         setYear("");
         setMakeName("");
         setModel("");
-        setModels([]);
+        setShowYear(false);
+        setShowMake(false);
+        setShowModel(false);
+        setMessage("");
     }
 
     return (
         <section className="search">
+            {isLoading && <Preloader />}
             <h2 className="search__title">Search Vehicle</h2>
 
             <form className="search__form" onSubmit={handleSearch}>
-                {/* YEAR */}
                 <div className="search__field">
                     <label className="search__label">Year</label>
                     <input
@@ -95,6 +124,8 @@ export default function Search() {
                                     className="search__suggestion"
                                     onMouseDown={() => {
                                         setYear(String(y));
+                                        setMakeName("");
+                                        setModel("");
                                         setShowYear(false);
                                     }}
                                 >
@@ -105,7 +136,6 @@ export default function Search() {
                     )}
                 </div>
 
-                {/* MAKE */}
                 <div className="search__field">
                     <label className="search__label">Make</label>
                     <input
@@ -122,23 +152,23 @@ export default function Search() {
                     />
                     {showMake && filteredMakes.length > 0 && (
                         <ul className="search__suggestions">
-                            {filteredMakes.slice(0, 8).map((m) => (
+                            {filteredMakes.slice(0, 8).map((name) => (
                                 <li
-                                    key={m.id}
+                                    key={name}
                                     className="search__suggestion"
                                     onMouseDown={() => {
-                                        setMakeName(m.name);
+                                        setMakeName(name);
+                                        setModel("");
                                         setShowMake(false);
                                     }}
                                 >
-                                    {m.name}
+                                    {name}
                                 </li>
                             ))}
                         </ul>
                     )}
                 </div>
 
-                {/* MODEL */}
                 <div className="search__field">
                     <label className="search__label">Model</label>
                     <input
@@ -189,6 +219,14 @@ export default function Search() {
                     </button>
                 </div>
             </form>
+            {message && <p className="search__message">{message}</p>}
+            {searchedVehicles.length > 0 && (
+                <div className="search__cards">
+                    {searchedVehicles.map((vehicle) => (
+                        <Card key={vehicle.id} vehicle={vehicle} />
+                    ))}
+                </div>
+            )}
         </section>
     );
 }
