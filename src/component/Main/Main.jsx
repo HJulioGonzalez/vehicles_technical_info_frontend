@@ -4,6 +4,7 @@ import About from "../About/About";
 import "./Main.css";
 import Search from "../Search/Search.jsx";
 import Contact from "../Contact/Contact.jsx";
+import { Navigate } from "react-router-dom";
 
 function Main() {
     return (
@@ -11,6 +12,7 @@ function Main() {
             <Navigation />
 
             <Routes>
+                <Route path="/" element={<Navigate to="/search" replace />} />
                 <Route path="/about" element={<About />} />
                 <Route path="/search" element={<Search />} />
                 <Route path="/contact" element={<Contact />} />

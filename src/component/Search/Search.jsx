@@ -1,190 +1,194 @@
 import { useEffect, useState } from "react";
-import "./Search.css";
+import { useNavigate } from "react-router-dom";
 import { getYears, getMakes, getModels } from "../../utils/vehicleApi";
+import "./Search.css";
 
-function Search() {
-    const [year, setYear] = useState("");
-    const [make, setMake] = useState("");
-    const [model, setModel] = useState("");
+export default function Search() {
+    const navigate = useNavigate();
 
+    const [years] = useState(getYears());
     const [makes, setMakes] = useState([]);
     const [models, setModels] = useState([]);
 
-    const [result, setResult] = useState(null);
-    const [isLoadingMakes, setIsLoadingMakes] = useState(false);
-    const [isLoadingModels, setIsLoadingModels] = useState(false);
+    const [year, setYear] = useState("");
+    const [makeName, setMakeName] = useState("");
+    const [model, setModel] = useState("");
 
-    const years = getYears();
+    const [showYear, setShowYear] = useState(false);
+    const [showMake, setShowMake] = useState(false);
+    const [showModel, setShowModel] = useState(false);
 
     useEffect(() => {
-        if (!year || !years.includes(Number(year))) return;
+        getMakes()
+            .then((data) => {
+                console.log("MAKES QUE LLEGARON:", data.length, data.slice(0, 3));
+                setMakes(data);
+            })
+            .catch((err) => console.log("Error makes:", err));
+    }, []);
 
-        async function loadMakes() {
-            setIsLoadingMakes(true);
-            setMake("");
-            setModel("");
+    useEffect(() => {
+        if (!makeName || !year) {
             setModels([]);
-            setResult(null);
-
-            try {
-                const sortedMakes = await getMakes();
-                setMakes(sortedMakes);
-            } catch (err) {
-                console.log(err);
-            } finally {
-                setIsLoadingMakes(false);
-            }
+            return;
         }
+        setModel("");
+        getModels(makeName, year).then((data) => setModels(data));
+    }, [makeName, year]);
 
-        loadMakes();
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [year]);
+    // Filtros para el autocompletado
+    const filteredYears =
+        year.trim() === ""
+            ? years.slice(0, 8)
+            : years.filter((y) => String(y).includes(year.trim()));
 
-    useEffect(() => {
-        if (!year || !make) return;
-        const makeExists = makes.some((item) => item.MakeName === make);
-        if (!makeExists) return;
+    const filteredMakes =
+        makeName.trim() === ""
+            ? makes.slice(0, 8)
+            : makes.filter((m) =>
+                m.name.toLowerCase().includes(makeName.toLowerCase())
+            );
 
-        async function loadModels() {
-            setIsLoadingModels(true);
-            setModel("");
-            setResult(null);
+    const filteredModels =
+        model.trim() === ""
+            ? models.slice(0, 8)
+            : models.filter((m) => m.toLowerCase().includes(model.toLowerCase()));
 
-            try {
-                const sortedModels = await getModels(make, year);
-                setModels(sortedModels);
-            } catch (err) {
-                console.log(err);
-            } finally {
-                setIsLoadingModels(false);
-            }
-        }
-
-        loadModels();
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [year, make]);
-
-    function handleSearch(event) {
-        event.preventDefault();
-        setResult({ year, make, model });
+    function handleSearch(e) {
+        e.preventDefault();
+        if (!year || !makeName || !model) return;
+        navigate(`/vehicle/${year}/${makeName}/${model}`);
     }
 
     function handleClear() {
         setYear("");
-        setMake("");
+        setMakeName("");
         setModel("");
-        setMakes([]);
         setModels([]);
-        setResult(null);
     }
-
-    const isValidYear = years.includes(Number(year));
-    const isValidMake = makes.some((item) => item.MakeName === make);
-    const isValidModel = models.some((item) => item.Model_Name === model);
-    const isSearchDisabled = !isValidYear || !isValidMake || !isValidModel;
 
     return (
         <section className="search">
-            <h2 className="search__title">Find your vehicle</h2>
-            <p className="search__subtitle">
-                Select year, make and model to see the technical information.
-            </p>
+            <h2 className="search__title">Search Vehicle</h2>
 
             <form className="search__form" onSubmit={handleSearch}>
-                {/* YEAR - INPUT + DATALIST */}
+                {/* YEAR */}
                 <div className="search__field">
-                    <label className="search__label" htmlFor="year">
-                        Year
-                    </label>
+                    <label className="search__label">Year</label>
                     <input
                         className="search__select"
-                        list="years-list"
-                        id="year"
+                        type="text"
+                        placeholder="Select Year"
                         value={year}
-                        placeholder="Indicate Year"
-                        onChange={(e) => setYear(e.target.value)}
+                        onChange={(e) => {
+                            setYear(e.target.value);
+                            setShowYear(true);
+                        }}
+                        onFocus={() => setShowYear(true)}
+                        onBlur={() => setTimeout(() => setShowYear(false), 200)}
                     />
-                    <datalist id="years-list">
-                        {years.map((y) => (
-                            <option key={y} value={y} />
-                        ))}
-                    </datalist>
+                    {showYear && filteredYears.length > 0 && (
+                        <ul className="search__suggestions">
+                            {filteredYears.slice(0, 8).map((y) => (
+                                <li
+                                    key={y}
+                                    className="search__suggestion"
+                                    onMouseDown={() => {
+                                        setYear(String(y));
+                                        setShowYear(false);
+                                    }}
+                                >
+                                    {y}
+                                </li>
+                            ))}
+                        </ul>
+                    )}
                 </div>
 
+                {/* MAKE */}
                 <div className="search__field">
-                    <label className="search__label" htmlFor="make">
-                        Make
-                    </label>
+                    <label className="search__label">Make</label>
                     <input
                         className="search__select"
-                        list="makes-list"
-                        id="make"
-                        value={make}
+                        type="text"
+                        placeholder="Select Make"
+                        value={makeName}
+                        onChange={(e) => {
+                            setMakeName(e.target.value);
+                            setShowMake(true);
+                        }}
+                        onFocus={() => setShowMake(true)}
+                        onBlur={() => setTimeout(() => setShowMake(false), 200)}
+                    />
+                    {showMake && filteredMakes.length > 0 && (
+                        <ul className="search__suggestions">
+                            {filteredMakes.slice(0, 8).map((m) => (
+                                <li
+                                    key={m.id}
+                                    className="search__suggestion"
+                                    onMouseDown={() => {
+                                        setMakeName(m.name);
+                                        setShowMake(false);
+                                    }}
+                                >
+                                    {m.name}
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                </div>
+
+                {/* MODEL */}
+                <div className="search__field">
+                    <label className="search__label">Model</label>
+                    <input
+                        className="search__select"
+                        type="text"
                         placeholder={
-                            isLoadingMakes ? "Loading makes..." : "Indicate Make"
+                            !makeName || !year
+                                ? "Select Year and Make first"
+                                : "Select Model"
                         }
-                        onChange={(e) => setMake(e.target.value)}
-                        disabled={!isValidYear || isLoadingMakes}
-                    />
-                    <datalist id="makes-list">
-                        {makes.map((item) => (
-                            <option key={item.MakeId} value={item.MakeName} />
-                        ))}
-                    </datalist>
-                </div>
-
-                <div className="search__field">
-                    <label className="search__label" htmlFor="model">
-                        Model
-                    </label>
-                    <input
-                        className="search__select"
-                        list="models-list"
-                        id="model"
                         value={model}
-                        placeholder={
-                            isLoadingModels ? "Loading models..." : "Indicate Model"
-                        }
-                        onChange={(e) => setModel(e.target.value)}
-                        disabled={!isValidMake || isLoadingModels}
+                        onChange={(e) => {
+                            setModel(e.target.value);
+                            setShowModel(true);
+                        }}
+                        onFocus={() => setShowModel(true)}
+                        onBlur={() => setTimeout(() => setShowModel(false), 200)}
+                        disabled={!makeName || !year}
                     />
-                    <datalist id="models-list">
-                        {models.map((item) => (
-                            <option key={item.Model_ID} value={item.Model_Name} />
-                        ))}
-                    </datalist>
+                    {showModel && filteredModels.length > 0 && (
+                        <ul className="search__suggestions">
+                            {filteredModels.slice(0, 8).map((name) => (
+                                <li
+                                    key={name}
+                                    className="search__suggestion"
+                                    onMouseDown={() => {
+                                        setModel(name);
+                                        setShowModel(false);
+                                    }}
+                                >
+                                    {name}
+                                </li>
+                            ))}
+                        </ul>
+                    )}
                 </div>
 
                 <div className="search__actions">
-                    <button
-                        className="search__button"
-                        type="submit"
-                        disabled={isSearchDisabled}
-                    >
+                    <button type="submit" className="search__button">
                         Search
                     </button>
-
                     <button
-                        className="search__button search__button--clear"
                         type="button"
+                        className="search__button search__button--clear"
                         onClick={handleClear}
-                        disabled={!year && !make && !model && !result}
                     >
                         Clear
                     </button>
                 </div>
             </form>
-
-            {result && (
-                <div className="search__result">
-                    <p className="search__result-label">Your selection</p>
-                    <p className="search__result-value">
-                        {result.year} {result.make} {result.model}
-                    </p>
-                </div>
-            )}
         </section>
     );
 }
-
-export default Search;
